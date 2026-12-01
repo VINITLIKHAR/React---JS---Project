@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Container, Row, Col, Card, Form, Button } from "react-bootstrap";
+import { Container, Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
-import { getOrders } from "../services/storeService";
+import useFetch from "../hooks/useFetch";
+import { getMyOrders } from "../services/orderService";
 
 const Profile = () => {
   const { user, updateProfile, logout } = useAuth();
@@ -12,15 +13,24 @@ const Profile = () => {
     name: user.name,
     phone: user.phone || "",
     address: user.address || "",
+    city: user.city || "",
+    pincode: user.pincode || "",
   });
-  const orderCount = getOrders(user.email).length;
-
+  const [saving, setSaving] = useState(false);
+  const orders = useFetch(() => getMyOrders(user), [user.id]);
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    updateProfile(form);
-    toast.success("Profile updated ✅");
+    setSaving(true);
+    try {
+      await updateProfile(form);
+      toast.success("Profile updated ✅");
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleLogout = () => {
@@ -38,12 +48,15 @@ const Profile = () => {
         <Col md={4}>
           <Card className="border-0 shadow-sm text-center">
             <Card.Body className="p-4">
-              <div className="avatar mx-auto mb-3">{user.name.charAt(0).toUpperCase()}</div>
+              <div className="avatar mx-auto mb-3">
+                {user.image ? <img src={user.image} alt={user.name} /> : user.name.charAt(0).toUpperCase()}
+              </div>
               <h5 className="fw-bold mb-0">{user.name}</h5>
+              <p className="text-muted small mb-1">@{user.username}</p>
               <p className="text-muted small">{user.email}</p>
 
               <div className="bg-light rounded-3 p-3 mb-3">
-                <div className="fs-3 fw-bold text-brand">{orderCount}</div>
+               <div className="fs-3 fw-bold text-brand">{orders.data ? orders.data.length : "–"}</div>
                 <small className="text-muted">Total orders</small>
               </div>
 
@@ -68,13 +81,7 @@ const Profile = () => {
                   </Col>
                   <Col md={6}>
                     <Form.Label>Phone</Form.Label>
-                    <Form.Control
-                      name="phone"
-                      type="tel"
-                      placeholder="9876543210"
-                      value={form.phone}
-                      onChange={handleChange}
-                    />
+                    <Form.Control name="phone" type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={handleChange} />
                   </Col>
                   <Col xs={12}>
                     <Form.Label>Email</Form.Label>
@@ -84,15 +91,25 @@ const Profile = () => {
                     <Form.Label>Address</Form.Label>
                     <Form.Control
                       as="textarea"
-                      rows={3}
+                      rows={2}
                       name="address"
-                      placeholder="Your delivery address"
+                      placeholder="House no, street, area"
                       value={form.address}
                       onChange={handleChange}
                     />
                   </Col>
+                  <Col xs={7}>
+                    <Form.Label>City</Form.Label>
+                    <Form.Control name="city" value={form.city} onChange={handleChange} />
+                  </Col>
+                  <Col xs={5}>
+                    <Form.Label>Postal code</Form.Label>
+                    <Form.Control name="pincode" value={form.pincode} onChange={handleChange} />
+                  </Col>
                 </Row>
-                <Button type="submit" variant="primary" className="mt-4 px-4">Save Changes</Button>
+                <Button type="submit" variant="primary" className="mt-4 px-4" disabled={saving}>
+                  {saving ? <Spinner size="sm" /> : "Save Changes"}
+                </Button>
               </Form>
             </Card.Body>
           </Card>

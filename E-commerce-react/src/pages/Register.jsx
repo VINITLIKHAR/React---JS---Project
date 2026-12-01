@@ -1,29 +1,35 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
-import { Container, Card, Form, Button } from "react-bootstrap";
+import { Link, Navigate } from "react-router-dom";
+import { Container, Card, Form, Button, Spinner } from "react-bootstrap";
 import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
 
 const Register = () => {
   const { user, register } = useAuth();
-  const navigate = useNavigate();
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
+  const [form, setForm] = useState({ name: "", username: "", email: "", password: "", confirm: "" });
+  const [submitting, setSubmitting] = useState(false);
 
   if (user) return <Navigate to="/" replace />;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (form.password.length < 6) return toast.error("Password must be at least 6 characters");
     if (form.password !== form.confirm) return toast.error("Passwords do not match");
 
+    setSubmitting(true);
     try {
-      register({ name: form.name.trim(), email: form.email, password: form.password });
+      await register({
+        name: form.name,
+        username: form.username.trim(),
+        email: form.email,
+        password: form.password,
+      });
       toast.success("Account created! 🎉");
-      navigate("/");
     } catch (err) {
       toast.error(err.message);
+      setSubmitting(false);
     }
   };
 
@@ -37,10 +43,27 @@ const Register = () => {
             <p className="text-muted mb-0">Join Shopzy in less than a minute</p>
           </div>
 
+          <div className="alert alert-warning small">
+            <strong>Demo API:</strong> new accounts are not really saved on the server. After you logout, log in with{" "}
+            <code>emilys</code> / <code>emilyspass</code>.
+          </div>
+
           <Form onSubmit={handleSubmit}>
             <Form.Group className="mb-3">
               <Form.Label>Full name</Form.Label>
               <Form.Control name="name" placeholder="John Doe" value={form.name} onChange={handleChange} required />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Username</Form.Label>
+              <Form.Control
+                name="username"
+                placeholder="johndoe"
+                pattern="[A-Za-z0-9_.]{3,}"
+                title="At least 3 letters, numbers, dot or underscore. No spaces."
+                value={form.username}
+                onChange={handleChange}
+                required
+              />
             </Form.Group>
             <Form.Group className="mb-3">
               <Form.Label>Email</Form.Label>
@@ -75,7 +98,9 @@ const Register = () => {
                 required
               />
             </Form.Group>
-            <Button type="submit" variant="primary" size="lg" className="w-100">Sign up</Button>
+            <Button type="submit" variant="primary" size="lg" className="w-100" disabled={submitting}>
+              {submitting ? <Spinner size="sm" /> : "Sign up"}
+            </Button>
           </Form>
 
           <p className="text-center text-muted mt-4 mb-0">

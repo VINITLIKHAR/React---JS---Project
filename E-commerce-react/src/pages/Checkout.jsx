@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Container, Row, Col, Card, Form, Button } from "react-bootstrap";
+import { Container, Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 import toast from "react-hot-toast";
 import { useAuth } from "../contexts/AuthContext";
 import { useCart } from "../contexts/CartContext";
-import { formatPrice, saveOrder } from "../services/storeService";
+import { formatPrice } from "../utils/format";
+import { placeOrder } from "../services/orderService";
 
 const paymentOptions = [
   { value: "COD", label: "💵 Cash on Delivery" },
@@ -17,13 +18,14 @@ const Checkout = () => {
   const { cartItems, subtotal, shipping, total, clearCart } = useCart();
   const navigate = useNavigate();
   const [placed, setPlaced] = useState(false); // stops the "empty cart" redirect after a successful order
+  const [placing, setPlacing] = useState(false); // true while we wait for the API
 
   const [form, setForm] = useState({
     name: user.name,
     phone: user.phone || "",
     address: user.address || "",
-    city: "",
-    pincode: "",
+    city: user.city || "",
+    pincode: user.pincode || "",
     payment: "COD",
   });
 
@@ -32,21 +34,31 @@ const Checkout = () => {
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setPlacing(true);
 
-    saveOrder({
-      email: user.email,
-      items: cartItems.map(({ id, name, emoji, price, qty }) => ({ id, name, emoji, price, qty })),
-      total,
-      payment: form.payment,
-      shipTo: `${form.name}, ${form.address}, ${form.city} - ${form.pincode}`,
-    });
+    try {
+      await placeOrder({
+        user,
+        items: cartItems,
+        total,
+        payment: form.payment,
+        shipTo: `${form.name}, ${form.address}, ${form.city} - ${form.pincode}`,
+      });
 
-    setPlaced(true);
-    clearCart();
-    toast.success("Order placed successfully! 🎉");
-    navigate("/orders"); // this page is built in Step 10
+      setPlaced(true);
+      try {
+        await clearCart(); // delete the cart on the API too
+      } catch {
+        // the order is already placed, so a cart that is not cleared is not a problem
+      }
+      toast.success("Order placed successfully! 🎉");
+      navigate("/orders");
+    } catch (err) {
+      toast.error(err.message);
+      setPlacing(false);
+    }
   };
 
   return (
@@ -70,9 +82,9 @@ const Checkout = () => {
                     <Form.Control
                       name="phone"
                       type="tel"
-                      pattern="[0-9]{10}"
-                      title="10 digit phone number"
-                      placeholder="9876543210"
+                      pattern="[0-9+\-\s()]{7,20}"
+                      title="Enter a valid phone number"
+                      placeholder="+91 98765 43210"
                       value={form.phone}
                       onChange={handleChange}
                       required
@@ -95,11 +107,11 @@ const Checkout = () => {
                     <Form.Control name="city" value={form.city} onChange={handleChange} required />
                   </Col>
                   <Col xs={5}>
-                    <Form.Label>Pincode</Form.Label>
+                    <Form.Label>Postal code</Form.Label>
                     <Form.Control
                       name="pincode"
-                      pattern="[0-9]{6}"
-                      title="6 digit pincode"
+                      pattern="[A-Za-z0-9\- ]{4,10}"
+                      title="Enter a valid postal code"
                       value={form.pincode}
                       onChange={handleChange}
                       required
@@ -136,7 +148,7 @@ const Checkout = () => {
                 <h5 className="fw-bold mb-3">Your Order</h5>
                 {cartItems.map((item) => (
                   <div key={item.id} className="d-flex justify-content-between small mb-2">
-                    <span>{item.emoji} {item.name} × {item.qty}</span>
+                    <span><img className="mini-thumb" src={item.image} alt="" />{item.name} × {item.qty}</span>
                     <span>{formatPrice(item.price * item.qty)}</span>
                   </div>
                 ))}
@@ -154,7 +166,9 @@ const Checkout = () => {
                   <span>Total</span>
                   <span>{formatPrice(total)}</span>
                 </div>
-                <Button type="submit" variant="primary" size="lg" className="w-100">Place Order</Button>
+                <Button type="submit" variant="primary" size="lg" className="w-100" disabled={placing}>
+                  {placing ? <Spinner size="sm" /> : "Place Order"}
+                </Button>
               </Card.Body>
             </Card>
           </Col>

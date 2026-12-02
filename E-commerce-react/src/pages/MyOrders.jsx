@@ -25,7 +25,7 @@ const MyOrders = () => {
   if (orders.length === 0) {
     return (
       <Container className="py-5 text-center">
-        <div style={{ fontSize: "5rem" }}>📦</div>
+        <div style={{ fontSize: "4.5rem" }}>📦</div>
         <h3>No orders yet</h3>
         <p className="text-muted">When you place an order, it will show up here.</p>
         <Button as={Link} to="/products" variant="primary" size="lg">Browse Products</Button>
@@ -34,8 +34,8 @@ const MyOrders = () => {
   }
 
   return (
-    <Container className="py-4">
-      <h1 className="section-title h2 mb-4">My Orders</h1>
+    <Container className="py-3 py-md-4">
+      <h1 className="section-title h2 mb-3 mb-md-4">My Orders</h1>
 
       <div className="d-flex flex-column gap-3">
         {orders.map((order) => {
@@ -48,29 +48,29 @@ const MyOrders = () => {
           return (
             <Card key={order.id} className="border-0 shadow-sm">
               <Card.Header className="bg-white d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
-                <div>
-                  <div className="fw-bold">{order.id}</div>
+                <div className="min-w-0">
+                  <div className="fw-bold text-break">{order.id}</div>
                   {meta && <small className="text-muted">{meta}</small>}
                 </div>
                 <Badge bg={statusColor[order.status] || "secondary"} className="px-3 py-2">{order.status}</Badge>
               </Card.Header>
 
-              <Card.Body>
+              <Card.Body className="p-3 p-sm-4">
                 {order.items.map((item) => (
-                  <div key={item.id} className="d-flex justify-content-between mb-2">
-                    <span>
+                  <div key={item.id} className="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <div className="d-flex align-items-center min-w-0">
                       {item.image && <img className="mini-thumb" src={item.image} alt="" />}
-                      {item.name} <span className="text-muted">× {item.qty}</span>
-                    </span>
-                    <span>{formatPrice(item.price * item.qty)}</span>
+                      <span className="text-truncate">{item.name} <span className="text-muted">× {item.qty}</span></span>
+                    </div>
+                    <span className="fw-semibold flex-shrink-0">{formatPrice(item.price * item.qty)}</span>
                   </div>
                 ))}
                 <hr />
                 <div className="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                  <small className="text-muted">
+                  <small className="text-muted text-break">
                     {order.shipTo ? `📍 ${order.shipTo}` : "From your order history"}
                   </small>
-                  <div className="fw-bold fs-5">Total: {formatPrice(order.total)}</div>
+                  <div className="fw-bold fs-5 ms-auto">Total: {formatPrice(order.total)}</div>
                 </div>
               </Card.Body>
             </Card>

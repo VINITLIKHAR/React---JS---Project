@@ -29,21 +29,23 @@ const Login = () => {
   };
 
   return (
-    <Container className="py-5">
+    <Container className="py-4 py-md-5">
       <Card className="auth-card">
-        <Card.Body className="p-4 p-md-5">
+        <Card.Body className="p-3 p-sm-4 p-md-5">
           <div className="text-center mb-4">
             <div style={{ fontSize: "3rem" }}>🔐</div>
             <h2 className="fw-bold">Welcome back</h2>
             <p className="text-muted mb-0">Login to continue shopping</p>
           </div>
 
-          <div className="alert alert-info small">
-            <strong>Demo login:</strong> <code>emilys</code> / <code>emilyspass</code>
+          <div className="alert alert-info small d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span>
+              <strong>Demo login:</strong> <code>emilys</code> / <code>emilyspass</code>
+            </span>
             <Button
               variant="link"
               size="sm"
-              className="p-0 ms-2 align-baseline"
+              className="p-0"
               onClick={() => setForm({ username: "emilys", password: "emilyspass" })}
             >
               Fill it

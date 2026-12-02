@@ -63,22 +63,24 @@ const ProductView = ({ product }) => {
   };
 
   return (
-    <Container className="py-4">
+    <Container className="py-3 py-md-4">
       {/* Breadcrumb */}
-      <nav className="small text-muted mb-3">
-        <Link to="/" className="text-muted">Home</Link> /{" "}
-        <Link to="/products" className="text-muted">Products</Link> /{" "}
-        <span className="text-dark">{product.name}</span>
+      <nav aria-label="Breadcrumb" className="d-flex flex-wrap align-items-center gap-1 small text-muted mb-3">
+        <Link to="/" className="text-muted text-decoration-none">Home</Link>
+        <span>/</span>
+        <Link to="/products" className="text-muted text-decoration-none">Products</Link>
+        <span>/</span>
+        <span className="text-dark text-truncate" style={{ maxWidth: "100%" }}>{product.name}</span>
       </nav>
 
-      <Row className="g-4">
+      <Row className="g-3 g-md-4">
         {/* Left: image gallery */}
-        <Col md={6}>
+        <Col xs={12} md={6}>
           <div className="gallery-main">
             <img src={product.images[selected]} alt={product.name} />
           </div>
           {product.images.length > 1 && (
-            <div className="d-flex gap-2 mt-3 flex-wrap">
+            <div className="gallery-thumbs mt-2 mt-md-3">
               {product.images.map((img, index) => (
                 <button
                   key={img}
@@ -95,7 +97,7 @@ const ProductView = ({ product }) => {
         </Col>
 
         {/* Right: details */}
-        <Col md={6}>
+        <Col xs={12} md={6}>
           <Badge
             bg="light"
             text="dark"
@@ -132,12 +134,12 @@ const ProductView = ({ product }) => {
           </p>
 
           {/* Quantity */}
-          <div className="d-flex align-items-center gap-3 my-4">
+          <div className="d-flex align-items-center gap-3 my-3 my-md-4">
             <span className="fw-semibold">Quantity</span>
-            <div className="btn-group">
-              <Button variant="outline-secondary" disabled={outOfStock || busy} onClick={() => setQty((q) => Math.max(1, q - 1))}>−</Button>
+            <div className="btn-group qty-group">
+              <Button variant="outline-secondary" disabled={outOfStock || busy} onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">−</Button>
               <Button variant="light" disabled className="px-4 text-dark">{qty}</Button>
-              <Button variant="outline-secondary" disabled={outOfStock || busy} onClick={() => setQty((q) => Math.min(product.stock, q + 1))}>+</Button>
+              <Button variant="outline-secondary" disabled={outOfStock || busy} onClick={() => setQty((q) => Math.min(product.stock, q + 1))} aria-label="Increase quantity">+</Button>
             </div>
           </div>
 
@@ -157,10 +159,10 @@ const ProductView = ({ product }) => {
       {/* Customer reviews (they come inside the product from the API) */}
       {product.reviewList.length > 0 && (
         <>
-          <h3 className="section-title h4 mt-5 mb-3">Customer Reviews</h3>
+          <h3 className="section-title h4 mt-4 mt-md-5 mb-3">Customer Reviews</h3>
           <Row className="g-3">
             {product.reviewList.map((r, index) => (
-              <Col md={4} key={index}>
+              <Col xs={12} md={4} key={index}>
                 <Card className="border-0 shadow-sm h-100">
                   <Card.Body>
                     <Stars value={r.rating} />
@@ -179,8 +181,8 @@ const ProductView = ({ product }) => {
       {/* Related products */}
       {relatedItems.length > 0 && (
         <>
-          <h3 className="section-title h4 mt-5 mb-3">You may also like</h3>
-          <Row className="g-3 row-cols-2 row-cols-md-4">
+          <h3 className="section-title h4 mt-4 mt-md-5 mb-3">You may also like</h3>
+          <Row className="g-2 g-sm-3 row-cols-2 row-cols-md-4">
             {relatedItems.map((item) => (
               <Col key={item.id}>
                 <ProductCard product={item} />

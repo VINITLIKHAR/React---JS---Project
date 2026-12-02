@@ -24,7 +24,7 @@ const Cart = () => {
   if (!user) {
     return (
       <Container className="py-5 text-center">
-        <div style={{ fontSize: "5rem" }}>🔐</div>
+        <div style={{ fontSize: "4.5rem" }}>🔐</div>
         <h3>Login to see your cart</h3>
         <p className="text-muted">Your cart is saved in your account.</p>
         <Button as={Link} to="/login" state={{ from: "/cart" }} variant="primary" size="lg">Login</Button>
@@ -36,7 +36,7 @@ const Cart = () => {
   if (cartItems.length === 0) {
     return (
       <Container className="py-5 text-center">
-        <div style={{ fontSize: "5rem" }}>🛒</div>
+        <div style={{ fontSize: "4.5rem" }}>🛒</div>
         <h3>Your cart is empty</h3>
         <p className="text-muted">Looks like you haven't added anything yet.</p>
         <Button as={Link} to="/products" variant="primary" size="lg">Start Shopping</Button>
@@ -45,47 +45,80 @@ const Cart = () => {
   }
 
   return (
-    <Container className="py-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
+    <Container className="py-3 py-md-4">
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 mb-md-4">
         <h1 className="section-title h2 mb-0">Shopping Cart</h1>
         <Button variant="outline-danger" size="sm" disabled={busy} onClick={() => run(clearCart, "Cart cleared")}>
           Clear cart
         </Button>
       </div>
 
-      <Row className="g-4">
+      <Row className="g-3 g-lg-4">
         {/* Left: items */}
-        <Col lg={8}>
+        <Col xs={12} lg={8}>
           <div className={`d-flex flex-column gap-3 ${busy ? "opacity-50" : ""}`}>
             {cartItems.map((item) => (
               <Card key={item.id} className="border-0 shadow-sm">
-                <Card.Body className="d-flex gap-3 align-items-center flex-wrap">
-                  <div className="cart-thumb"><img src={item.image} alt={item.name} /></div>
+                <Card.Body className="p-3">
+                  <div className="d-flex gap-3 align-items-start align-items-sm-center">
+                    <div className="cart-thumb"><img src={item.image} alt={item.name} /></div>
 
-                  <div className="flex-grow-1" style={{ minWidth: 150 }}>
-                    <Link to={`/products/${item.id}`} className="product-name">{item.name}</Link>
-                    <div className="text-muted small">{formatPrice(item.price)} each</div>
+                    <div className="flex-grow-1 min-w-0">
+                      <div className="d-flex flex-column flex-sm-row align-items-sm-center gap-2 gap-sm-3">
+                        <div className="flex-grow-1 min-w-0">
+                          <div className="d-flex justify-content-between align-items-start gap-2">
+                            <Link to={`/products/${item.id}`} className="product-name text-break">{item.name}</Link>
+                            <Button
+                              variant="link"
+                              className="text-danger p-1 d-sm-none flex-shrink-0"
+                              aria-label="Remove item"
+                              disabled={busy}
+                              onClick={() => run(() => removeFromCart(item.id), "Item removed")}
+                            >
+                              <FiTrash2 size={18} />
+                            </Button>
+                          </div>
+                          <div className="text-muted small">{formatPrice(item.price)} each</div>
+                        </div>
+
+                        <div className="d-flex align-items-center justify-content-between justify-content-sm-end gap-2 gap-sm-3 mt-1 mt-sm-0">
+                          <div className="btn-group qty-group">
+                            <Button
+                              variant="outline-secondary"
+                              disabled={busy || item.qty <= 1}
+                              onClick={() => run(() => updateQty(item.id, item.qty - 1))}
+                              aria-label="Decrease quantity"
+                            >
+                              −
+                            </Button>
+                            <Button variant="light" disabled className="px-3 text-dark">{item.qty}</Button>
+                            <Button
+                              variant="outline-secondary"
+                              disabled={busy}
+                              onClick={() => run(() => updateQty(item.id, item.qty + 1))}
+                              aria-label="Increase quantity"
+                            >
+                              +
+                            </Button>
+                          </div>
+
+                          <div className="fw-bold text-end" style={{ minWidth: 76 }}>
+                            {formatPrice(item.price * item.qty)}
+                          </div>
+
+                          <Button
+                            variant="link"
+                            className="text-danger p-1 d-none d-sm-inline-flex"
+                            aria-label="Remove item"
+                            disabled={busy}
+                            onClick={() => run(() => removeFromCart(item.id), "Item removed")}
+                          >
+                            <FiTrash2 size={20} />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-
-                  <div className="btn-group btn-group-sm">
-                    <Button variant="outline-secondary" disabled={busy || item.qty <= 1} onClick={() => run(() => updateQty(item.id, item.qty - 1))}>−</Button>
-                    <Button variant="light" disabled className="px-3 text-dark">{item.qty}</Button>
-                    <Button variant="outline-secondary" disabled={busy} onClick={() => run(() => updateQty(item.id, item.qty + 1))}>+</Button>
-                  </div>
-
-                  <div className="fw-bold text-end" style={{ minWidth: 80 }}>
-                    {formatPrice(item.price * item.qty)}
-                  </div>
-
-                  <Button
-                    variant="link"
-                    className="text-danger p-0"
-                    aria-label="Remove item"
-                    disabled={busy}
-                    onClick={() => run(() => removeFromCart(item.id), "Item removed")}
-                  >
-                    <FiTrash2 size={20} />
-                  </Button>
                 </Card.Body>
               </Card>
             ))}
@@ -93,9 +126,9 @@ const Cart = () => {
         </Col>
 
         {/* Right: summary */}
-        <Col lg={4}>
+        <Col xs={12} lg={4}>
           <Card className="border-0 shadow-sm summary-sticky">
-            <Card.Body className="p-4">
+            <Card.Body className="p-3 p-sm-4">
               <h5 className="fw-bold mb-3">Order Summary</h5>
               <div className="d-flex justify-content-between mb-2">
                 <span className="text-muted">Subtotal</span>
@@ -108,7 +141,7 @@ const Cart = () => {
                 </span>
               </div>
               {shipping > 0 && (
-                <small className="text-muted">Add {formatPrice(999 - subtotal)} more for free delivery</small>
+                <small className="text-muted d-block">Add {formatPrice(999 - subtotal)} more for free delivery</small>
               )}
               <hr />
               <div className="d-flex justify-content-between fw-bold fs-5 mb-3">

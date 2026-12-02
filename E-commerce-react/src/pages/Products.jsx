@@ -63,22 +63,23 @@ const Products = () => {
   const title = q ? `Results for "${q}"` : activeCategory ? activeCategory.name : "All Products";
 
   return (
-    <Container className="py-4">
+    <Container className="py-3 py-md-4">
       <h1 className="section-title h2 mb-1">{title}</h1>
-      <p className="text-muted">{data ? `${data.total} products found` : "\u00A0"}</p>
+      <p className="text-muted mb-3">{data ? `${data.total} products found` : "\u00A0"}</p>
 
       <Row className="g-2 mb-3">
         <Col xs={12} md={7}>
           <Form onSubmit={handleSearch} className="d-flex gap-2">
-            <div className="position-relative flex-grow-1">
+            <div className="position-relative flex-grow-1 min-w-0">
               <FiSearch className="position-absolute top-50 translate-middle-y ms-3 text-muted" />
               <Form.Control key={q} name="q" defaultValue={q} className="ps-5" placeholder="Search products..." />
             </div>
-            <Button type="submit" variant="primary">Search</Button>
+            <Button type="submit" variant="primary" className="flex-shrink-0 px-3">Search</Button>
           </Form>
         </Col>
         <Col xs={12} md={5}>
           <Form.Select
+            aria-label="Sort products"
             value={sort}
             onChange={(e) => update({ sort: e.target.value === "popular" ? "" : e.target.value })}
           >
@@ -103,7 +104,8 @@ const Products = () => {
               variant={category === c.slug ? "primary" : "outline-primary"}
               onClick={() => update({ category: c.slug, q: "" })}
             >
-              {c.icon} {c.name}
+              <span>{c.icon}</span>
+              <span>{c.name}</span>
             </Button>
           ))}
         </div>
@@ -123,7 +125,7 @@ const Products = () => {
 
       {data && data.products.length > 0 && (
         <>
-          <Row className="g-3 row-cols-2 row-cols-md-3 row-cols-lg-4">
+          <Row className="g-2 g-sm-3 row-cols-2 row-cols-md-3 row-cols-lg-4">
             {data.products.map((item) => (
               <Col key={item.id}>
                 <ProductCard product={item} />
@@ -132,9 +134,9 @@ const Products = () => {
           </Row>
 
           {totalPages > 1 && (
-            <div className="d-flex justify-content-center align-items-center gap-3 mt-4">
+            <div className="d-flex justify-content-center align-items-center gap-2 gap-sm-3 mt-4 flex-wrap">
               <Button variant="outline-primary" disabled={page <= 1} onClick={() => goToPage(page - 1)}>← Prev</Button>
-              <span className="text-muted">Page {page} of {totalPages}</span>
+              <span className="text-muted small">Page {page} of {totalPages}</span>
               <Button variant="outline-primary" disabled={page >= totalPages} onClick={() => goToPage(page + 1)}>Next →</Button>
             </div>
           )}

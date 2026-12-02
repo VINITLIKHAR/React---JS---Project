@@ -31,13 +31,13 @@ const Home = () => {
   return (
     <Container className="py-3 py-md-4">
       {/* Hero */}
-      <section className="hero p-4 p-md-5">
-        <Row className="align-items-center">
+      <section className="hero p-3 p-sm-4 p-md-5">
+        <Row className="align-items-center text-center text-md-start">
           <Col md={7}>
-            <span className="badge bg-light text-dark mb-3">🔥 Festive Sale · Up to 50% off</span>
-            <h1 className="display-5 fw-bold">Shop smarter.<br />Live better.</h1>
-            <p className="lead opacity-75 mb-4">Discover trending gadgets, fashion, home essentials and more at prices you'll love.</p>
-            <div className="d-flex gap-2 flex-wrap">
+            <span className="badge bg-light text-dark mb-3 text-wrap">🔥 Festive Sale · Up to 50% off</span>
+            <h1 className="hero-title fw-bold mb-3">Shop smarter.<br />Live better.</h1>
+            <p className="hero-subtitle opacity-75 mb-4">Discover trending gadgets, fashion, home essentials and more at prices you'll love.</p>
+            <div className="d-grid d-sm-flex gap-2 justify-content-sm-center justify-content-md-start">
               <Button as={Link} to="/products" variant="light" size="lg">Shop Now</Button>
               <Button as={Link} to="/categories" variant="outline-light" size="lg">Browse Categories</Button>
             </div>
@@ -49,14 +49,14 @@ const Home = () => {
       </section>
 
       {/* Perks */}
-      <Row className="g-3 mt-3">
+      <Row className="g-2 g-sm-3 mt-3">
         {perks.map((perk) => (
-          <Col xs={12} sm={6} lg={3} key={perk.title}>
-            <div className="d-flex align-items-center gap-3 bg-white rounded-4 p-3 shadow-sm h-100">
+          <Col xs={6} lg={3} key={perk.title}>
+            <div className="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3 bg-white rounded-4 p-3 shadow-sm h-100">
               <div className="perk-icon">{perk.icon}</div>
               <div>
                 <div className="fw-semibold">{perk.title}</div>
-                <small className="text-muted">{perk.text}</small>
+                <small className="text-muted d-block">{perk.text}</small>
               </div>
             </div>
           </Col>
@@ -64,16 +64,16 @@ const Home = () => {
       </Row>
 
       {/* Categories (from API) */}
-      <div className="d-flex justify-content-between align-items-end mt-5 mb-3">
+      <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5 mb-3">
         <h2 className="section-title h3 mb-0">Shop by Category</h2>
-        <Link to="/categories" className="text-brand fw-semibold text-decoration-none">View all →</Link>
+        <Link to="/categories" className="text-brand fw-semibold text-decoration-none text-nowrap">View all →</Link>
       </div>
       {cats.loading && <Loader text="Loading categories..." />}
       {cats.error && <ErrorMessage message={cats.error} onRetry={cats.reload} />}
       {cats.data && (
-        <Row className="g-3">
+        <Row className="g-2 g-sm-3">
           {featuredCategories.map((c) => (
-            <Col xs={6} md={4} lg={2} key={c.slug}>
+            <Col xs={6} sm={4} lg={2} key={c.slug}>
               <Link
                 to={`/products?category=${c.slug}`}
                 className="cat-card"
@@ -88,14 +88,14 @@ const Home = () => {
       )}
 
       {/* Trending products (from API) */}
-      <div className="d-flex justify-content-between align-items-end mt-5 mb-3">
+      <div className="d-flex justify-content-between align-items-center gap-2 mt-4 mt-md-5 mb-3">
         <h2 className="section-title h3 mb-0">Trending Now</h2>
-        <Link to="/products" className="text-brand fw-semibold text-decoration-none">See all →</Link>
+        <Link to="/products" className="text-brand fw-semibold text-decoration-none text-nowrap">See all →</Link>
       </div>
       {trending.loading && <Loader text="Loading products..." />}
       {trending.error && <ErrorMessage message={trending.error} onRetry={trending.reload} />}
       {trending.data && (
-        <Row className="g-3 row-cols-2 row-cols-md-3 row-cols-lg-4">
+        <Row className="g-2 g-sm-3 row-cols-2 row-cols-md-3 row-cols-lg-4">
           {trending.data.products.map((item) => (
             <Col key={item.id}>
               <ProductCard product={item} />
@@ -103,19 +103,20 @@ const Home = () => {
           ))}
         </Row>
       )}
+
       {/* Blog posts (from API) */}
-      <h2 className="section-title h3 mt-5 mb-3">From our Blog</h2>
+      <h2 className="section-title h3 mt-4 mt-md-5 mb-3">From our Blog</h2>
       {posts.loading && <Loader text="Loading posts..." />}
       {posts.error && <ErrorMessage message={posts.error} onRetry={posts.reload} />}
       {posts.data && (
         <Row className="g-3">
           {posts.data.map((post) => (
-            <Col md={4} key={post.id}>
+            <Col xs={12} md={4} key={post.id}>
               <Card className="border-0 shadow-sm h-100">
                 <Card.Body className="d-flex flex-column">
-                  <div className="mb-2">
+                  <div className="mb-2 d-flex flex-wrap gap-1">
                     {post.tags.map((tag) => (
-                      <Badge key={tag} bg="light" text="dark" className="me-1 text-capitalize">{tag}</Badge>
+                      <Badge key={tag} bg="light" text="dark" className="text-capitalize">{tag}</Badge>
                     ))}
                   </div>
                   <h5 className="fw-bold">{post.title}</h5>
@@ -133,12 +134,14 @@ const Home = () => {
 
       {/* Promo banner */}
       <section
-        className="rounded-4 p-4 p-md-5 mt-5 text-center text-white"
+        className="rounded-4 p-4 p-md-5 mt-4 mt-md-5 text-center text-white"
         style={{ background: "linear-gradient(135deg,#0f172a,#312e81)" }}
       >
         <h3 className="fw-bold">Get 10% off your first order 🎁</h3>
-        <p className="opacity-75">Create an account today and start saving instantly.</p>
-        <Button as={Link} to="/register" variant="light" size="lg">Create Free Account</Button>
+        <p className="opacity-75 mb-4">Create an account today and start saving instantly.</p>
+        <div className="d-grid d-sm-inline-block">
+          <Button as={Link} to="/register" variant="light" size="lg">Create Free Account</Button>
+        </div>
       </section>
     </Container>
   );

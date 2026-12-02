@@ -40,23 +40,23 @@ const Profile = () => {
   };
 
   return (
-    <Container className="py-4">
-      <h1 className="section-title h2 mb-4">My Profile</h1>
+    <Container className="py-3 py-md-4">
+      <h1 className="section-title h2 mb-3 mb-md-4">My Profile</h1>
 
-      <Row className="g-4">
+      <Row className="g-3 g-md-4">
         {/* Left: summary card */}
-        <Col md={4}>
+        <Col xs={12} md={4}>
           <Card className="border-0 shadow-sm text-center">
-            <Card.Body className="p-4">
+            <Card.Body className="p-3 p-sm-4">
               <div className="avatar mx-auto mb-3">
                 {user.image ? <img src={user.image} alt={user.name} /> : user.name.charAt(0).toUpperCase()}
               </div>
-              <h5 className="fw-bold mb-0">{user.name}</h5>
-              <p className="text-muted small mb-1">@{user.username}</p>
-              <p className="text-muted small">{user.email}</p>
+              <h5 className="fw-bold mb-0 text-break">{user.name}</h5>
+              <p className="text-muted small mb-1 text-break">@{user.username}</p>
+              <p className="text-muted small text-break">{user.email}</p>
 
               <div className="bg-light rounded-3 p-3 mb-3">
-               <div className="fs-3 fw-bold text-brand">{orders.data ? orders.data.length : "–"}</div>
+                <div className="fs-3 fw-bold text-brand">{orders.data ? orders.data.length : "–"}</div>
                 <small className="text-muted">Total orders</small>
               </div>
 
@@ -69,17 +69,17 @@ const Profile = () => {
         </Col>
 
         {/* Right: edit form */}
-        <Col md={8}>
+        <Col xs={12} md={8}>
           <Card className="border-0 shadow-sm">
-            <Card.Body className="p-4">
+            <Card.Body className="p-3 p-sm-4">
               <h5 className="fw-bold mb-3">Personal Information</h5>
               <Form onSubmit={handleSubmit}>
                 <Row className="g-3">
-                  <Col md={6}>
+                  <Col xs={12} md={6}>
                     <Form.Label>Full name</Form.Label>
                     <Form.Control name="name" value={form.name} onChange={handleChange} required />
                   </Col>
-                  <Col md={6}>
+                  <Col xs={12} md={6}>
                     <Form.Label>Phone</Form.Label>
                     <Form.Control name="phone" type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={handleChange} />
                   </Col>
@@ -98,18 +98,20 @@ const Profile = () => {
                       onChange={handleChange}
                     />
                   </Col>
-                  <Col xs={7}>
+                  <Col xs={12} sm={7}>
                     <Form.Label>City</Form.Label>
                     <Form.Control name="city" value={form.city} onChange={handleChange} />
                   </Col>
-                  <Col xs={5}>
+                  <Col xs={12} sm={5}>
                     <Form.Label>Postal code</Form.Label>
                     <Form.Control name="pincode" value={form.pincode} onChange={handleChange} />
                   </Col>
                 </Row>
-                <Button type="submit" variant="primary" className="mt-4 px-4" disabled={saving}>
-                  {saving ? <Spinner size="sm" /> : "Save Changes"}
-                </Button>
+                <div className="d-grid d-sm-block mt-4">
+                  <Button type="submit" variant="primary" className="px-4" disabled={saving}>
+                    {saving ? <Spinner size="sm" /> : "Save Changes"}
+                  </Button>
+                </div>
               </Form>
             </Card.Body>
           </Card>

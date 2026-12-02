@@ -34,9 +34,9 @@ const Register = () => {
   };
 
   return (
-    <Container className="py-5">
+    <Container className="py-4 py-md-5">
       <Card className="auth-card">
-        <Card.Body className="p-4 p-md-5">
+        <Card.Body className="p-3 p-sm-4 p-md-5">
           <div className="text-center mb-4">
             <div style={{ fontSize: "3rem" }}>🎁</div>
             <h2 className="fw-bold">Create account</h2>

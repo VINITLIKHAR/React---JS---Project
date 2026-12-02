@@ -62,22 +62,22 @@ const Checkout = () => {
   };
 
   return (
-    <Container className="py-4">
-      <h1 className="section-title h2 mb-4">Checkout</h1>
+    <Container className="py-3 py-md-4">
+      <h1 className="section-title h2 mb-3 mb-md-4">Checkout</h1>
 
       <Form onSubmit={handleSubmit}>
-        <Row className="g-4">
+        <Row className="g-3 g-lg-4">
           {/* Left: delivery + payment */}
-          <Col lg={7}>
-            <Card className="border-0 shadow-sm mb-4">
-              <Card.Body className="p-4">
+          <Col xs={12} lg={7}>
+            <Card className="border-0 shadow-sm mb-3 mb-md-4">
+              <Card.Body className="p-3 p-sm-4">
                 <h5 className="fw-bold mb-3">Delivery Details</h5>
                 <Row className="g-3">
-                  <Col md={6}>
+                  <Col xs={12} md={6}>
                     <Form.Label>Full name</Form.Label>
                     <Form.Control name="name" value={form.name} onChange={handleChange} required />
                   </Col>
-                  <Col md={6}>
+                  <Col xs={12} md={6}>
                     <Form.Label>Phone</Form.Label>
                     <Form.Control
                       name="phone"
@@ -102,11 +102,11 @@ const Checkout = () => {
                       required
                     />
                   </Col>
-                  <Col xs={7}>
+                  <Col xs={12} sm={7}>
                     <Form.Label>City</Form.Label>
                     <Form.Control name="city" value={form.city} onChange={handleChange} required />
                   </Col>
-                  <Col xs={5}>
+                  <Col xs={12} sm={5}>
                     <Form.Label>Postal code</Form.Label>
                     <Form.Control
                       name="pincode"
@@ -122,7 +122,7 @@ const Checkout = () => {
             </Card>
 
             <Card className="border-0 shadow-sm">
-              <Card.Body className="p-4">
+              <Card.Body className="p-3 p-sm-4">
                 <h5 className="fw-bold mb-3">Payment Method</h5>
                 {paymentOptions.map((opt) => (
                   <Form.Check
@@ -134,7 +134,7 @@ const Checkout = () => {
                     label={opt.label}
                     checked={form.payment === opt.value}
                     onChange={handleChange}
-                    className="border rounded-3 p-3 ps-5 mb-2"
+                    className="payment-option border rounded-3 p-3 ps-5 mb-2"
                   />
                 ))}
               </Card.Body>
@@ -142,14 +142,17 @@ const Checkout = () => {
           </Col>
 
           {/* Right: order summary */}
-          <Col lg={5}>
+          <Col xs={12} lg={5}>
             <Card className="border-0 shadow-sm summary-sticky">
-              <Card.Body className="p-4">
+              <Card.Body className="p-3 p-sm-4">
                 <h5 className="fw-bold mb-3">Your Order</h5>
                 {cartItems.map((item) => (
-                  <div key={item.id} className="d-flex justify-content-between small mb-2">
-                    <span><img className="mini-thumb" src={item.image} alt="" />{item.name} × {item.qty}</span>
-                    <span>{formatPrice(item.price * item.qty)}</span>
+                  <div key={item.id} className="d-flex justify-content-between align-items-center gap-2 small mb-2">
+                    <div className="d-flex align-items-center min-w-0">
+                      <img className="mini-thumb" src={item.image} alt="" />
+                      <span className="text-truncate">{item.name} <span className="text-muted">× {item.qty}</span></span>
+                    </div>
+                    <span className="fw-semibold flex-shrink-0">{formatPrice(item.price * item.qty)}</span>
                   </div>
                 ))}
                 <hr />

@@ -2,10 +2,13 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Container, Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 import toast from "react-hot-toast";
+import Loader from "../components/Loader";
+import ErrorMessage from "../components/ErrorMessage";
+import useFetch from "../hooks/useFetch";
 import { useAuth } from "../contexts/AuthContext";
 import { useCart } from "../contexts/CartContext";
 import { formatPrice } from "../utils/format";
-import { placeOrder } from "../services/orderService";
+import { getCheckoutDetails, placeOrder } from "../services/checkoutService";
 
 const paymentOptions = [
   { value: "COD", label: "💵 Cash on Delivery" },
@@ -13,24 +16,18 @@ const paymentOptions = [
   { value: "Card", label: "💳 Credit / Debit Card" },
 ];
 
-const Checkout = () => {
-  const { user } = useAuth();
-  const { cartItems, subtotal, shipping, total, clearCart } = useCart();
+const CheckoutForm = ({ user, delivery, summary, clearCart, onPlaced }) => {
   const navigate = useNavigate();
-  const [placed, setPlaced] = useState(false); // stops the "empty cart" redirect after a successful order
-  const [placing, setPlacing] = useState(false); // true while we wait for the API
+  const [placing, setPlacing] = useState(false);
 
   const [form, setForm] = useState({
-    name: user.name,
-    phone: user.phone || "",
-    address: user.address || "",
-    city: user.city || "",
-    pincode: user.pincode || "",
+    name: delivery.name,
+    phone: delivery.phone,
+    address: delivery.address,
+    city: delivery.city,
+    pincode: delivery.pincode,
     payment: "COD",
   });
-
-  // Nothing to buy? Go back to the cart.
-  if (cartItems.length === 0 && !placed) return <Navigate to="/cart" replace />;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -39,21 +36,26 @@ const Checkout = () => {
     setPlacing(true);
 
     try {
-      await placeOrder({
+      const order = await placeOrder({
         user,
-        items: cartItems,
-        total,
+        items: summary.items,
         payment: form.payment,
-        shipTo: `${form.name}, ${form.address}, ${form.city} - ${form.pincode}`,
+        delivery: {
+          name: form.name,
+          phone: form.phone,
+          address: form.address,
+          city: form.city,
+          pincode: form.pincode,
+        },
       });
 
-      setPlaced(true);
+      onPlaced();
       try {
-        await clearCart(); // delete the cart on the API too
+        await clearCart();
       } catch {
         // the order is already placed, so a cart that is not cleared is not a problem
       }
-      toast.success("Order placed successfully! 🎉");
+      toast.success(`Order ${order.id} placed successfully! 🎉`);
       navigate("/orders");
     } catch (err) {
       toast.error(err.message);
@@ -82,7 +84,7 @@ const Checkout = () => {
                     <Form.Control
                       name="phone"
                       type="tel"
-                      pattern="[0-9+\-\s()]{7,20}"
+                      pattern="[0-9+\-\s\(\)]{7,20}"
                       title="Enter a valid phone number"
                       placeholder="+91 98765 43210"
                       value={form.phone}
@@ -146,7 +148,7 @@ const Checkout = () => {
             <Card className="border-0 shadow-sm summary-sticky">
               <Card.Body className="p-3 p-sm-4">
                 <h5 className="fw-bold mb-3">Your Order</h5>
-                {cartItems.map((item) => (
+                {summary.items.map((item) => (
                   <div key={item.id} className="d-flex justify-content-between align-items-center gap-2 small mb-2">
                     <div className="d-flex align-items-center min-w-0">
                       <img className="mini-thumb" src={item.image} alt="" />
@@ -158,16 +160,16 @@ const Checkout = () => {
                 <hr />
                 <div className="d-flex justify-content-between mb-1">
                   <span className="text-muted">Subtotal</span>
-                  <span>{formatPrice(subtotal)}</span>
+                  <span>{formatPrice(summary.subtotal)}</span>
                 </div>
                 <div className="d-flex justify-content-between mb-1">
                   <span className="text-muted">Shipping</span>
-                  <span>{shipping === 0 ? "FREE" : formatPrice(shipping)}</span>
+                  <span>{summary.shipping === 0 ? "FREE" : formatPrice(summary.shipping)}</span>
                 </div>
                 <hr />
                 <div className="d-flex justify-content-between fw-bold fs-5 mb-3">
                   <span>Total</span>
-                  <span>{formatPrice(total)}</span>
+                  <span>{formatPrice(summary.total)}</span>
                 </div>
                 <Button type="submit" variant="primary" size="lg" className="w-100" disabled={placing}>
                   {placing ? <Spinner size="sm" /> : "Place Order"}
@@ -178,6 +180,66 @@ const Checkout = () => {
         </Row>
       </Form>
     </Container>
+  );
+};
+
+const CheckoutSession = ({ user, cartItems, clearCart, onPlaced }) => {
+  const cartKey = cartItems.map((i) => `${i.id}:${i.qty}`).join(",");
+  const { data, loading, error, reload } = useFetch(
+    () => getCheckoutDetails(user, cartItems),
+    [user.id, cartKey]
+  );
+
+  if (loading) {
+    return (
+      <Container className="py-5">
+        <Loader text="Loading checkout details..." />
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container className="py-5">
+        <ErrorMessage message={error} onRetry={reload} />
+      </Container>
+    );
+  }
+
+  return (
+    <CheckoutForm
+      key={`${user.id}-${cartKey}`}
+      user={user}
+      delivery={data.delivery}
+      summary={data.summary}
+      clearCart={clearCart}
+      onPlaced={onPlaced}
+    />
+  );
+};
+
+const Checkout = () => {
+  const { user } = useAuth();
+  const { cartItems, clearCart } = useCart();
+  const [placed, setPlaced] = useState(false); // stops the "empty cart" redirect after a successful order
+
+  if (cartItems.length === 0 && !placed) return <Navigate to="/cart" replace />;
+
+  if (placed) {
+    return (
+      <Container className="py-5">
+        <Loader text="Redirecting to your orders..." />
+      </Container>
+    );
+  }
+
+  return (
+    <CheckoutSession
+      user={user}
+      cartItems={cartItems}
+      clearCart={clearCart}
+      onPlaced={() => setPlaced(true)}
+    />
   );
 };
 

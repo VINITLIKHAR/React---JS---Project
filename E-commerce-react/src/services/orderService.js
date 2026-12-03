@@ -1,9 +1,12 @@
-import { addCart, getCartsByUser } from "./cartService";
+import axiosInstance from "../api/axiosInstance";
+import { USD_TO_INR } from "./productService";
 
-// The API cannot store new orders, so orders placed here are also kept in this browser
+// DummyJSON does not persist POST /carts/add across GET /carts/user/:id, so API-created orders are cached here.
 const ORDERS_KEY = "shopzy_orders";
 
-const readOrders = () => {
+const isNotFound = (err) => /not found/i.test(err.message);
+
+const readStoredOrders = () => {
   try {
     return JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
   } catch {
@@ -11,45 +14,93 @@ const readOrders = () => {
   }
 };
 
-// Orders placed in this browser by one user (newest first)
-export const getOrders = (email) => readOrders().filter((o) => o.email === email);
-
-const saveOrder = (order) => {
-  const newOrder = {
-    ...order,
-    id: "ORD" + Date.now().toString().slice(-8),
-    date: new Date().toISOString(),
-    status: "Processing",
-  };
-  localStorage.setItem(ORDERS_KEY, JSON.stringify([newOrder, ...readOrders()]));
-  return newOrder;
+const writeStoredOrders = (orders) => {
+  localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
 };
 
-// Place an order: tell the API, then remember it in this browser
-export const placeOrder = async ({ user, items, total, payment, shipTo }) => {
-  try {
-    await addCart({ userId: user.id, items });
-  } catch (err) {
-    // Accounts made with Sign up do not exist on the server. That is fine, skip it.
-    if (!/not found/i.test(err.message)) throw err;
+// Map an API cart/order payload into our Order shape
+export const mapApiOrder = (c) => {
+  const items = (c.products || []).map((p) => ({
+    id: p.id,
+    name: p.title,
+    image: p.thumbnail,
+    price: Math.round(p.price * USD_TO_INR),
+    qty: p.quantity,
+  }));
+
+  const subtotal =
+    typeof c.total === "number"
+      ? Math.round(c.total * USD_TO_INR)
+      : items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const shipping = subtotal === 0 || subtotal >= 999 ? 0 : 49;
+
+  return {
+    id: `ORD-${String(c.id).padStart(4, "0")}`,
+    apiId: c.id,
+    persisted: true,
+    userId: c.userId,
+    status: c.isDeleted ? "Cancelled" : "Delivered",
+    date: c.deletedOn || null,
+    payment: "",
+    shipTo: "",
+    items,
+    subtotal,
+    shipping,
+    total: subtotal + shipping,
+  };
+};
+
+// Save an order created via the checkout API so it stays visible in order history
+export const savePlacedOrder = (order) => {
+  const existing = readStoredOrders();
+  writeStoredOrders([order, ...existing]);
+  return order;
+};
+
+const getPlacedOrdersForUser = (user) =>
+  readStoredOrders().filter((o) => o.email === user.email || o.userId === user.id);
+
+// GET https://dummyjson.com/carts/user/:userId
+export const getOrdersByUser = async (userId) => {
+  const { data } = await axiosInstance.get(`/carts/user/${userId}`);
+  return (data.carts || []).map(mapApiOrder);
+};
+
+// GET https://dummyjson.com/carts/:id
+export const getOrderById = async (orderId) => {
+  const { data } = await axiosInstance.get(`/carts/${orderId}`);
+  return mapApiOrder(data);
+};
+
+// Cancel an order; only call DELETE /carts/:id when the cart actually exists on the server
+export const cancelOrder = async (order) => {
+  if (order.persisted && order.apiId) {
+    try {
+      await axiosInstance.delete(`/carts/${order.apiId}`);
+    } catch (err) {
+      if (!isNotFound(err)) throw err;
+    }
   }
 
-  return saveOrder({
-    email: user.email,
-    items: items.map(({ id, name, image, price, qty }) => ({ id, name, image, price, qty })),
-    total,
-    payment,
-    shipTo,
-  });
+  const updated = readStoredOrders().map((o) =>
+    o.id === order.id ? { ...o, status: "Cancelled" } : o
+  );
+  writeStoredOrders(updated);
+  return { ...order, status: "Cancelled" };
 };
 
-// All orders of the user: new ones from this browser + old ones from the API
+// All orders of the user: newly placed API orders + historical orders from GET /carts/user/:id
 export const getMyOrders = async (user) => {
   let past = [];
-  try {
-    past = await getCartsByUser(user.id);
-  } catch (err) {
-    if (!/not found/i.test(err.message)) throw err;
+  if (user.accessToken) {
+    try {
+      past = await getOrdersByUser(user.id);
+    } catch (err) {
+      if (!isNotFound(err)) throw err;
+    }
   }
-  return [...getOrders(user.email), ...past];
+
+  const placed = getPlacedOrdersForUser(user);
+  const placedIds = new Set(placed.map((o) => o.id));
+  return [...placed, ...past.filter((o) => !placedIds.has(o.id))];
 };

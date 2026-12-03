@@ -1,17 +1,33 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Container, Card, Badge, Button } from "react-bootstrap";
+import { Container, Card, Badge, Button, Spinner } from "react-bootstrap";
+import toast from "react-hot-toast";
 import Loader from "../components/Loader";
 import ErrorMessage from "../components/ErrorMessage";
 import useFetch from "../hooks/useFetch";
 import { useAuth } from "../contexts/AuthContext";
 import { formatPrice } from "../utils/format";
-import { getMyOrders } from "../services/orderService";
+import { cancelOrder, getMyOrders } from "../services/orderService";
 
-const statusColor = { Processing: "warning", Shipped: "info", Delivered: "success" };
+const statusColor = { Processing: "warning", Shipped: "info", Delivered: "success", Cancelled: "danger" };
 
 const MyOrders = () => {
   const { user } = useAuth();
   const { data: orders, loading, error, reload } = useFetch(() => getMyOrders(user), [user.id]);
+  const [cancellingId, setCancellingId] = useState(null);
+
+  const handleCancel = async (order) => {
+    setCancellingId(order.id);
+    try {
+      await cancelOrder(order);
+      toast.success(`Order ${order.id} cancelled`);
+      reload();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   if (loading) {
     return <Container className="py-5"><Loader text="Loading your orders..." /></Container>;
@@ -52,12 +68,24 @@ const MyOrders = () => {
                   <div className="fw-bold text-break">{order.id}</div>
                   {meta && <small className="text-muted">{meta}</small>}
                 </div>
-                <Badge bg={statusColor[order.status] || "secondary"} className="px-3 py-2">{order.status}</Badge>
+                <div className="d-flex align-items-center gap-2">
+                  <Badge bg={statusColor[order.status] || "secondary"} className="px-3 py-2">{order.status}</Badge>
+                  {order.status === "Processing" && (
+                    <Button
+                      variant="outline-danger"
+                      size="sm"
+                      disabled={cancellingId === order.id}
+                      onClick={() => handleCancel(order)}
+                    >
+                      {cancellingId === order.id ? <Spinner size="sm" /> : "Cancel"}
+                    </Button>
+                  )}
+                </div>
               </Card.Header>
 
               <Card.Body className="p-3 p-sm-4">
                 {order.items.map((item) => (
-                  <div key={item.id} className="d-flex justify-content-between align-items-center gap-2 mb-2">
+                  <div key={`${order.id}-${item.id}`} className="d-flex justify-content-between align-items-center gap-2 mb-2">
                     <div className="d-flex align-items-center min-w-0">
                       {item.image && <img className="mini-thumb" src={item.image} alt="" />}
                       <span className="text-truncate">{item.name} <span className="text-muted">× {item.qty}</span></span>

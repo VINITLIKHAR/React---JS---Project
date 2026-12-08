@@ -18,8 +18,8 @@ const Categories = () => {
 
       {categories && (
         <Row className="g-2 g-sm-3">
-          {categories.map((c) => (
-            <Col xs={6} sm={4} lg={3} key={c.slug}>
+          {categories.map((c) => (  
+            <Col xs={6} sm={4} lg={3} key={c.slug}> 
               <Link
                 to={`/products?category=${c.slug}`}
                 className="cat-card py-3 py-sm-4"

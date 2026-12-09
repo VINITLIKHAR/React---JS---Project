@@ -1,23 +1,28 @@
 import React from 'react'
 import { Routes, Route } from 'react-router-dom'
+import Layout from "../components/Layout"
 import Home from "../pages/Home"
+import Products from "../pages/Products"            // NEW
 import Login from "../pages/Login"
-import Register from "../pages/Register"            // NEW
-import Profile from "../pages/Profile"              // NEW
-import ProtectedRoute from "./ProtectedRoute"       // NEW
+import Register from "../pages/Register"
+import Profile from "../pages/Profile"
+import ProtectedRoute from "./ProtectedRoute"
 
 
 const AppRoutes = () => {
   return (
     <div>
         <Routes>
-          <Route path='/' element={<Home />} />
           <Route path='/login' element={<Login />} />
-          <Route path='/register' element={<Register />} />         {/* NEW */}
+          <Route path='/register' element={<Register />} />
 
-          {/* NEW: everything inside is protected */}
-          <Route element={<ProtectedRoute />}>
-            <Route path='/profile' element={<Profile />} />
+          <Route element={<Layout />}>
+            <Route path='/' element={<Home />} />
+            <Route path='/products' element={<Products />} />      {/* NEW */}
+
+            <Route element={<ProtectedRoute />}>
+              <Route path='/profile' element={<Profile />} />
+            </Route>
           </Route>
         </Routes>
     </div>

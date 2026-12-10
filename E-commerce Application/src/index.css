@@ -45,3 +45,13 @@ body {
     height: 150px;
   }
 }
+
+.category-img {
+  height: 140px;
+  object-fit: cover;
+}
+
+.categories-menu .dropdown-menu {
+  max-height: 60vh;
+  overflow-y: auto;
+}

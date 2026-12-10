@@ -10,15 +10,20 @@ const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { items, totalProducts, currentPage, totalPages, loading, error } =
     useSelector((state) => state.products);
+  const { items: categories } = useSelector((state) => state.categories);
 
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
   const search = searchParams.get("search") || "";
   const sort = searchParams.get("sort") || "name";
   const categoryId = searchParams.get("category_id") || "";
+  const selectedCategory = categories.find((c) => String(c.id) === categoryId);
+  const pageTitle = search
+    ? "Search results"
+    : selectedCategory?.name || "All Products";
 
   const queryParams = useMemo(
     () => ({ page, search, sort, category_id: categoryId }),
-    [page, search, sort, categoryId]
+    [page, search, sort, categoryId],
   );
 
   useEffect(() => {
@@ -45,6 +50,9 @@ const Products = () => {
     const value = e.target.value;
     updateParams({ sort: value === "name" ? "" : value, page: "" });
   };
+  const handleCategoryChange = (e) => {
+    updateParams({ category_id: e.target.value, page: "" });
+  };
 
   const handlePageChange = (newPage) => {
     updateParams({ page: newPage > 1 ? newPage : "" });
@@ -57,26 +65,43 @@ const Products = () => {
     <div className="container py-4">
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
         <div>
-          <h3 className="mb-0">{search ? "Search results" : "All Products"}</h3>
+          <h3 className="mb-0">{pageTitle}</h3>
           {!loading && !error && (
             <small className="text-muted">{totalProducts} products found</small>
           )}
         </div>
 
-        <div className="d-flex align-items-center gap-2">
-          <label htmlFor="sort" className="text-nowrap mb-0">
-            Sort by
-          </label>
+        <div className="d-flex flex-column flex-sm-row gap-2">
           <select
-            id="sort"
+            id="category"
+            aria-label="Filter by category"
             className="form-select form-select-sm"
-            value={sort}
-            onChange={handleSortChange}
+            value={categoryId}
+            onChange={handleCategoryChange}
           >
-            <option value="name">Name: A to Z</option>
-            <option value="price_low_high">Price: Low to High</option>
-            <option value="price_high_low">Price: High to Low</option>
+            <option value="">All categories</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
           </select>
+
+          <div className="d-flex align-items-center gap-2">
+            <label htmlFor="sort" className="text-nowrap mb-0">
+              Sort by
+            </label>
+            <select
+              id="sort"
+              className="form-select form-select-sm"
+              value={sort}
+              onChange={handleSortChange}
+            >
+              <option value="name">Name: A to Z</option>
+              <option value="price_low_high">Price: Low to High</option>
+              <option value="price_high_low">Price: High to Low</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -116,7 +141,9 @@ const Products = () => {
       {!loading && !error && items.length === 0 && (
         <div className="text-center py-5">
           <h5>No products found</h5>
-          <p className="text-muted">Try a different search or clear the filters.</p>
+          <p className="text-muted">
+            Try a different search or clear the filters.
+          </p>
           <button
             className="btn btn-primary"
             onClick={() => setSearchParams({})}

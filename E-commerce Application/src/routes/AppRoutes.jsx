@@ -2,7 +2,8 @@ import React from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Layout from "../components/Layout"
 import Home from "../pages/Home"
-import Products from "../pages/Products"            // NEW
+import Products from "../pages/Products"
+import Categories from "../pages/Categories"        // NEW
 import Login from "../pages/Login"
 import Register from "../pages/Register"
 import Profile from "../pages/Profile"
@@ -18,7 +19,8 @@ const AppRoutes = () => {
 
           <Route element={<Layout />}>
             <Route path='/' element={<Home />} />
-            <Route path='/products' element={<Products />} />      {/* NEW */}
+            <Route path='/products' element={<Products />} />
+            <Route path='/categories' element={<Categories />} />    {/* NEW */}
 
             <Route element={<ProtectedRoute />}>
               <Route path='/profile' element={<Profile />} />

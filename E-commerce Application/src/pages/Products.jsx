@@ -3,7 +3,67 @@ import { useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchProducts } from "../redux/productSlice";
 import ProductCard from "../components/ProductCard";
-import Pagination from "../components/Pagination";
+
+/* ---------- Pagination (only used on this page) ---------- */
+
+const Pagination = ({ currentPage, totalPages, onPageChange }) => {
+  if (totalPages <= 1) {
+    return null;
+  }
+
+  const maxVisible = 5;
+  let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+  let end = start + maxVisible - 1;
+
+  if (end > totalPages) {
+    end = totalPages;
+    start = Math.max(1, end - maxVisible + 1);
+  }
+
+  const pages = [];
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+
+  return (
+    <nav aria-label="Product pages">
+      <ul className="pagination justify-content-center flex-wrap mb-0">
+        <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
+          <button
+            className="page-link"
+            disabled={currentPage === 1}
+            onClick={() => onPageChange(currentPage - 1)}
+          >
+            Previous
+          </button>
+        </li>
+
+        {pages.map((page) => (
+          <li
+            key={page}
+            className={`page-item ${page === currentPage ? "active" : ""}`}
+          >
+            <button className="page-link" onClick={() => onPageChange(page)}>
+              {page}
+            </button>
+          </li>
+        ))}
+
+        <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
+          <button
+            className="page-link"
+            disabled={currentPage === totalPages}
+            onClick={() => onPageChange(currentPage + 1)}
+          >
+            Next
+          </button>
+        </li>
+      </ul>
+    </nav>
+  );
+};
+
+/* ---------- The page ---------- */
 
 const Products = () => {
   const dispatch = useDispatch();
@@ -16,6 +76,7 @@ const Products = () => {
   const search = searchParams.get("search") || "";
   const sort = searchParams.get("sort") || "name";
   const categoryId = searchParams.get("category_id") || "";
+
   const selectedCategory = categories.find((c) => String(c.id) === categoryId);
   const pageTitle = search
     ? "Search results"
@@ -23,7 +84,7 @@ const Products = () => {
 
   const queryParams = useMemo(
     () => ({ page, search, sort, category_id: categoryId }),
-    [page, search, sort, categoryId],
+    [page, search, sort, categoryId]
   );
 
   useEffect(() => {
@@ -50,6 +111,7 @@ const Products = () => {
     const value = e.target.value;
     updateParams({ sort: value === "name" ? "" : value, page: "" });
   };
+
   const handleCategoryChange = (e) => {
     updateParams({ category_id: e.target.value, page: "" });
   };
@@ -75,7 +137,7 @@ const Products = () => {
           <select
             id="category"
             aria-label="Filter by category"
-            className="form-select form-select-sm"
+            className="form-select form-select-sm filter-select"
             value={categoryId}
             onChange={handleCategoryChange}
           >
@@ -93,7 +155,7 @@ const Products = () => {
             </label>
             <select
               id="sort"
-              className="form-select form-select-sm"
+              className="form-select form-select-sm filter-select"
               value={sort}
               onChange={handleSortChange}
             >
@@ -141,13 +203,8 @@ const Products = () => {
       {!loading && !error && items.length === 0 && (
         <div className="text-center py-5">
           <h5>No products found</h5>
-          <p className="text-muted">
-            Try a different search or clear the filters.
-          </p>
-          <button
-            className="btn btn-primary"
-            onClick={() => setSearchParams({})}
-          >
+          <p className="text-muted">Try a different search or clear the filters.</p>
+          <button className="btn btn-primary" onClick={() => setSearchParams({})}>
             Show all products
           </button>
         </div>

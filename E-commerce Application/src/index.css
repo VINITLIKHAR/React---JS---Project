@@ -55,3 +55,44 @@ body {
   max-height: 60vh;
   overflow-y: auto;
 }
+
+.gallery-main {
+  height: 380px;
+  object-fit: contain;
+}
+
+.gallery-thumb-btn {
+  border: 2px solid transparent;
+  background: #fff;
+  padding: 2px;
+  border-radius: 0.375rem;
+}
+
+.gallery-thumb-btn.active {
+  border-color: var(--bs-primary);
+}
+
+.gallery-thumb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.product-description {
+  white-space: pre-line;
+}
+
+.quantity-selector {
+  max-width: 150px;
+}
+
+@media (max-width: 575.98px) {
+  .gallery-main {
+    height: 260px;
+  }
+}
+
+.filter-select {
+  min-width: 170px;
+}

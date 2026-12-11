@@ -3,7 +3,8 @@ import { Routes, Route } from 'react-router-dom'
 import Layout from "../components/Layout"
 import Home from "../pages/Home"
 import Products from "../pages/Products"
-import Categories from "../pages/Categories"        // NEW
+import ProductDetails from "../pages/ProductDetails"      // NEW
+import Categories from "../pages/Categories"
 import Login from "../pages/Login"
 import Register from "../pages/Register"
 import Profile from "../pages/Profile"
@@ -20,7 +21,8 @@ const AppRoutes = () => {
           <Route element={<Layout />}>
             <Route path='/' element={<Home />} />
             <Route path='/products' element={<Products />} />
-            <Route path='/categories' element={<Categories />} />    {/* NEW */}
+            <Route path='/products/:id' element={<ProductDetails />} />    {/* NEW */}
+            <Route path='/categories' element={<Categories />} />
 
             <Route element={<ProtectedRoute />}>
               <Route path='/profile' element={<Profile />} />

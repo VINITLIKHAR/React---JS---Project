@@ -1,7 +1,12 @@
 import { Link } from "react-router-dom";
+import { BsCartPlus } from "react-icons/bs";
 import { formatPrice, getDiscountPercent } from "../utils/formatters";
+import { useCart } from "../contexts/CartContext";
+import WishlistButton from "./WishlistButton";
 
 const ProductCard = ({ product }) => {
+  const { addItem, updating } = useCart();
+
   const discount = getDiscountPercent(product.price, product.mrp);
   const isOutOfStock = product.stock === 0 || product.in_stock === false;
 
@@ -13,8 +18,11 @@ const ProductCard = ({ product }) => {
             {discount}% OFF
           </span>
         )}
+        <div className="position-absolute top-0 end-0 m-2">
+          <WishlistButton product={product} />
+        </div>
         {isOutOfStock && (
-          <span className="badge bg-secondary position-absolute top-0 end-0 m-2">
+          <span className="badge bg-secondary position-absolute bottom-0 start-0 m-2">
             Out of stock
           </span>
         )}
@@ -39,13 +47,22 @@ const ProductCard = ({ product }) => {
         </div>
       </div>
 
-      <div className="card-footer bg-white border-0 pt-0">
+      <div className="card-footer bg-white border-0 pt-0 d-flex gap-2">
         <Link
           to={`/products/${product.id}`}
-          className="btn btn-outline-primary btn-sm w-100"
+          className="btn btn-outline-primary btn-sm flex-grow-1"
         >
           View details
         </Link>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          aria-label="Add to cart"
+          disabled={isOutOfStock || updating}
+          onClick={() => addItem(product.id, 1)}
+        >
+          <BsCartPlus />
+        </button>
       </div>
     </div>
   );

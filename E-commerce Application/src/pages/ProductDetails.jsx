@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import toast from "react-hot-toast";
+import { useCart } from "../contexts/CartContext";
+import WishlistButton from "../components/WishlistButton";
 import { BsCartPlus, BsDash, BsImage, BsPlus } from "react-icons/bs";
 import {
   fetchProductDetail,
@@ -90,7 +91,7 @@ const ProductGallery = ({ images, name }) => {
 
 const ProductInfo = ({ product }) => {
   const [quantity, setQuantity] = useState(1);
-
+  const { addItem, updating } = useCart();
   const discount = getDiscountPercent(product.price, product.mrp);
   const savings = product.mrp - product.price;
   const stock = product.stock_quantity;
@@ -117,10 +118,7 @@ const ProductInfo = ({ product }) => {
     { label: "Color", value: product.color },
   ].filter((row) => row.value);
 
-  // TEMPORARY: the real cart is connected in Step 6
-  const handleAddToCart = () => {
-    toast(`${quantity} × ${product.name} (cart will be connected in Step 6)`);
-  };
+  const handleAddToCart = () => addItem(product.id, quantity);
 
   return (
     <>
@@ -162,16 +160,17 @@ const ProductInfo = ({ product }) => {
             </div>
           )}
 
-          <div className="d-grid d-sm-block mb-4">
+          <div className="d-grid d-sm-flex gap-2 mb-4">
             <button
               type="button"
               className="btn btn-primary btn-lg"
-              disabled={isOutOfStock}
+              disabled={isOutOfStock || updating}
               onClick={handleAddToCart}
             >
               <BsCartPlus className="me-2" />
               Add to cart
             </button>
+            <WishlistButton product={product} withLabel />
           </div>
 
           {details.length > 0 && (
@@ -238,17 +237,17 @@ const ProductDetails = () => {
   }, [dispatch, categoryId]);
 
   if (!isValidId) {
-  return (
-    <div className="container py-5">
-      <div className="alert alert-warning">
-        <p className="mb-3">This product link is not valid.</p>
-        <Link to="/products" className="btn btn-sm btn-primary">
-          Back to products
-        </Link>
+    return (
+      <div className="container py-5">
+        <div className="alert alert-warning">
+          <p className="mb-3">This product link is not valid.</p>
+          <Link to="/products" className="btn btn-sm btn-primary">
+            Back to products
+          </Link>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   const isLoading =
     status === "idle" || status === "loading" || requestedId !== id;

@@ -8,27 +8,32 @@ import Categories from "../pages/Categories"
 import Login from "../pages/Login"
 import Register from "../pages/Register"
 import Profile from "../pages/Profile"
+import Cart from "../pages/Cart"               
 import ProtectedRoute from "./ProtectedRoute"
+import Wishlist from "../pages/Wishlist"            
 
 
 const AppRoutes = () => {
   return (
     <div>
-        <Routes>
-          <Route path='/login' element={<Login />} />
-          <Route path='/register' element={<Register />} />
+      <Routes>
+        <Route path='/login' element={<Login />} />
+        <Route path='/register' element={<Register />} />
 
-          <Route element={<Layout />}>
-            <Route path='/' element={<Home />} />
-            <Route path='/products' element={<Products />} />
-            <Route path='/products/:id' element={<ProductDetails />} />    {/* NEW */}
-            <Route path='/categories' element={<Categories />} />
+        <Route element={<Layout />}>
+          <Route path='/' element={<Home />} />
+          <Route path='/products' element={<Products />} />
+          <Route path='/products/:id' element={<ProductDetails />} />    {/* NEW */}
+          <Route path='/categories' element={<Categories />} />
 
-            <Route element={<ProtectedRoute />}>
-              <Route path='/profile' element={<Profile />} />
-            </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route path='/profile' element={<Profile />} />
+            <Route path='/profile' element={<Profile />} />
+            <Route path='/cart' element={<Cart />} />
+            <Route path='/wishlist' element={<Wishlist />} />   
           </Route>
-        </Routes>
+        </Route>
+      </Routes>
     </div>
   )
 }

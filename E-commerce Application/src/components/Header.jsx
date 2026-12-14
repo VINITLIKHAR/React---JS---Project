@@ -1,19 +1,21 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";          // NEW                                      // NEW
-import { Link, NavLink, useNavigate } from "react-router-dom";           // CHANGED: useNavigate added
+import { useSelector } from "react-redux";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Container, Nav, NavDropdown, Navbar } from "react-bootstrap";
-import { BsPersonCircle, BsSearch, BsShop } from "react-icons/bs";       // CHANGED: BsSearch added
+import { BsCart3, BsHeart, BsPersonCircle, BsSearch, BsShop } from "react-icons/bs";   // add BsHeart
 import { useAuth } from "../contexts/AuthContext";
+import { useCart } from "../contexts/CartContext";
 
 const Header = () => {
+  const { totalQuantity } = useCart();
   const { user, isAuthenticated, logout } = useAuth();
-  const navigate = useNavigate();                                        // NEW
+  const navigate = useNavigate();
   const [searchText, setSearchText] = useState("");
-  const { items: categories } = useSelector((state) => state.categories);                     // NEW
+  const { items: categories } = useSelector((state) => state.categories);
+  const wishlistCount = useSelector((state) => state.wishlist.items.length);
 
-  // NEW
-  const handleSearch = (e) => {
-    e.preventDefault();
+  const handleSearch = (event) => {
+    event.preventEvent;
     const term = searchText.trim();
     navigate(term ? `/products?search=${encodeURIComponent(term)}` : "/products");
   };
@@ -54,7 +56,23 @@ const Header = () => {
                 All categories
               </NavDropdown.Item>
             </NavDropdown>
+            <Nav.Link as={Link} to="/cart" className="d-flex align-items-center gap-1">
+              <BsCart3 className="fs-5" />
+              <span>Cart</span>
+              {totalQuantity > 0 && (
+                <span className="badge rounded-pill bg-danger">{totalQuantity}</span>
+              )}
+            </Nav.Link>
+
+            <Nav.Link as={Link} to="/wishlist" className="d-flex align-items-center gap-1">
+              <BsHeart className="fs-5" />
+              <span>Wishlist</span>
+              {wishlistCount > 0 && (
+                <span className="badge rounded-pill bg-secondary">{wishlistCount}</span>
+              )}
+            </Nav.Link>
           </Nav>
+
 
           {/* NEW: search bar */}
           <form
@@ -70,6 +88,7 @@ const Header = () => {
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
               />
+
               <button className="btn btn-primary" type="submit" aria-label="Search">
                 <BsSearch />
               </button>

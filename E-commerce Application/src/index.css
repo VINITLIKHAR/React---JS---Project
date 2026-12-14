@@ -96,3 +96,25 @@ body {
 .filter-select {
   min-width: 170px;
 }
+
+.cart-img {
+  height: 90px;
+  object-fit: contain;
+  background-color: #fff;
+}
+
+@media (min-width: 992px) {
+  .cart-summary {
+    position: sticky;
+    top: 90px;
+  }
+}
+
+.wishlist-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

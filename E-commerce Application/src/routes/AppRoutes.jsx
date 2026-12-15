@@ -8,9 +8,13 @@ import Categories from "../pages/Categories"
 import Login from "../pages/Login"
 import Register from "../pages/Register"
 import Profile from "../pages/Profile"
-import Cart from "../pages/Cart"               
+import Cart from "../pages/Cart"
 import ProtectedRoute from "./ProtectedRoute"
-import Wishlist from "../pages/Wishlist"            
+import Checkout from "../pages/Checkout"
+import Wishlist from "../pages/Wishlist"
+import Orders from "../pages/Orders"                                   // NEW
+import OrderDetails from "../pages/OrderDetails"
+
 
 
 const AppRoutes = () => {
@@ -30,7 +34,10 @@ const AppRoutes = () => {
             <Route path='/profile' element={<Profile />} />
             <Route path='/profile' element={<Profile />} />
             <Route path='/cart' element={<Cart />} />
-            <Route path='/wishlist' element={<Wishlist />} />   
+            <Route path='/checkout' element={<Checkout />} />
+            <Route path='/wishlist' element={<Wishlist />} />
+            <Route path='/orders' element={<Orders />} />                          {/* NEW */}
+            <Route path='/orders/:id' element={<OrderDetails />} />
           </Route>
         </Route>
       </Routes>

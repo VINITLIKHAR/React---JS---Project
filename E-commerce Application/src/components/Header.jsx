@@ -51,6 +51,9 @@ const Header = () => {
                   {category.name}
                 </NavDropdown.Item>
               ))}
+              <NavDropdown.Item as={Link} to="/orders">
+                My Orders
+              </NavDropdown.Item>
               {categories.length > 0 && <NavDropdown.Divider />}
               <NavDropdown.Item as={Link} to="/categories">
                 All categories
@@ -71,6 +74,7 @@ const Header = () => {
                 <span className="badge rounded-pill bg-secondary">{wishlistCount}</span>
               )}
             </Nav.Link>
+
           </Nav>
 
 

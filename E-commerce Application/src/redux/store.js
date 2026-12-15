@@ -4,7 +4,9 @@ import homeReducer from "./homeSlice";
 import productReducer from "./productSlice";
 import categoryReducer from "./categorySlice";
 import cartReducer from "./cartSlice";
-import wishlistReducer, { WISHLIST_STORAGE_KEY } from "./wishlistSlice";   // NEW
+import addressReducer from "./addressSlice";                       // NEW
+import orderReducer from "./orderSlice";                           // NEW
+import wishlistReducer, { WISHLIST_STORAGE_KEY } from "./wishlistSlice";
 
 export const store = configureStore({
   reducer: {
@@ -13,11 +15,12 @@ export const store = configureStore({
     products: productReducer,
     categories: categoryReducer,
     cart: cartReducer,
-    wishlist: wishlistReducer,                                             // NEW
+    addresses: addressReducer,                                     // NEW
+    orders: orderReducer,                                          // NEW
+    wishlist: wishlistReducer,
   },
 });
 
-// NEW: save the wishlist to localStorage whenever it changes
 let previousWishlist = store.getState().wishlist.items;
 
 store.subscribe(() => {

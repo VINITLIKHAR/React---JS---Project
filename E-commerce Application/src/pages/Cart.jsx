@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Modal } from "react-bootstrap";
-import toast from "react-hot-toast";
 import { BsBoxSeam, BsCart3, BsDash, BsPlus, BsTrash } from "react-icons/bs";
 import { useCart } from "../contexts/CartContext";
 import { formatPrice } from "../utils/formatters";
@@ -15,7 +14,7 @@ const QuantityControl = ({ value, max, disabled, onChange }) => (
       className="btn btn-outline-secondary"
       aria-label="Decrease quantity"
       disabled={disabled || value <= 1}
-      onClick={() => onChange(value - 1)}
+      onClick={() => navigate("/checkout")}
     >
       <BsDash />
     </button>
@@ -122,7 +121,7 @@ const Cart = () => {
   const { cart, status, error, updating, refreshCart, updateQuantity, removeItem, emptyCart } =
     useCart();
   const [showClearModal, setShowClearModal] = useState(false);
-
+  const navigate = useNavigate();
   const isLoading = status === "idle" || status === "loading";
   const hasUnavailable = cart.items.some((item) => !item.is_available);
 
@@ -232,7 +231,7 @@ const Cart = () => {
                   type="button"
                   className="btn btn-primary btn-lg"
                   disabled={hasUnavailable || updating}
-                  onClick={() => toast("Checkout is built in Step 8")}
+                  onClick={() => ("Checkout is built in Step 8")}
                 >
                   Proceed to checkout
                 </button>

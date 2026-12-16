@@ -9,6 +9,8 @@ import { addAddress, fetchAddresses } from "../redux/addressSlice";
 import { fetchShippingCharge, placeOrder } from "../redux/orderSlice";
 import { formatPrice } from "../utils/formatters";
 
+
+
 /* ---------- A labelled input (extra props go straight to <input>) ---------- */
 
 const Field = ({ label, name, required = false, ...inputProps }) => (
@@ -453,8 +455,7 @@ const Checkout = () => {
 
                             {isFormVisible && (
                                 <AddressForm
-                                    initialName={user?.name}
-                                    initialMobile={user?.mobile}
+                                    initialValues={{ full_name: user?.name, mobile: user?.mobile }}
                                     saving={saving}
                                     showCancel={addresses.length > 0}
                                     onSave={handleSaveAddress}

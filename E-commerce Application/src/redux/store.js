@@ -4,8 +4,9 @@ import homeReducer from "./homeSlice";
 import productReducer from "./productSlice";
 import categoryReducer from "./categorySlice";
 import cartReducer from "./cartSlice";
-import addressReducer from "./addressSlice";                       // NEW
-import orderReducer from "./orderSlice";                           // NEW
+import addressReducer from "./addressSlice";
+import orderReducer from "./orderSlice";
+import userReducer from "./userSlice";                              // NEW
 import wishlistReducer, { WISHLIST_STORAGE_KEY } from "./wishlistSlice";
 
 export const store = configureStore({
@@ -15,8 +16,9 @@ export const store = configureStore({
     products: productReducer,
     categories: categoryReducer,
     cart: cartReducer,
-    addresses: addressReducer,                                     // NEW
-    orders: orderReducer,                                          // NEW
+    addresses: addressReducer,
+    orders: orderReducer,
+    user: userReducer,                                              // NEW
     wishlist: wishlistReducer,
   },
 });

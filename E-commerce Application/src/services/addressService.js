@@ -13,9 +13,26 @@ const saveAddress = async (address) => {
   return response.data.data;
 };
 
+const updateAddress = async ({ id, ...fields }) => {
+  const body = { address_id: id, ...fields };
+
+  if ("is_default" in fields) {
+    body.is_default = fields.is_default ? 1 : 0;
+  }
+
+  const response = await axiosInstance.post("/update_address", body);
+  return response.data.data;
+};
+
+const deleteAddress = async (id) => {
+  await axiosInstance.post("/delete_address", { address_id: id });
+};
+
 const addressService = {
   getAddresses,
   saveAddress,
+  updateAddress,
+  deleteAddress,
 };
 
 export default addressService;

@@ -21,6 +21,7 @@ const Header = () => {
             <Nav.Link as={NavLink} to="/" end onClick={close}>Home</Nav.Link>
             <Nav.Link as={NavLink} to="/products" onClick={close}>Products</Nav.Link>
             <Nav.Link as={NavLink} to="/posts" onClick={close}>Posts</Nav.Link>
+            <Nav.Link as={NavLink} to="/todos" onClick={close}>Todos</Nav.Link>
           </Nav>
         </Navbar.Collapse>
       </Container>

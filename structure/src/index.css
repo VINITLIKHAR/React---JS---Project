@@ -147,3 +147,18 @@ button.tag-chip:hover { background: #e7f0ff; border-color: #0d6efd; color: #0d6e
   .product-card .btn-sm, .post-card .btn-sm { padding: .45rem .65rem; }
   .container { padding-left: 1rem; padding-right: 1rem; }
 }
+
+/* ---------------- Todos ---------------- */
+.todo-item { padding: .9rem 1rem; }
+.todo-check { width: 1.4rem; height: 1.4rem; margin-top: .15rem; cursor: pointer; }
+.todo-text { color: inherit; text-decoration: none; font-size: 1.05rem; overflow-wrap: anywhere; }
+.todo-text:hover { color: #0d6efd; }
+.todo-text.done { text-decoration: line-through; color: #6c757d; }
+.random-card { border-left: 4px solid #6f42c1 !important; }
+
+@media (max-width: 575.98px) {
+  .todo-item { padding: .8rem .75rem; gap: .6rem !important; }
+  .todo-check { width: 1.6rem; height: 1.6rem; }
+  .todo-text { font-size: 1rem; }
+  .todo-item .btn-sm { padding: .45rem .6rem; }
+}

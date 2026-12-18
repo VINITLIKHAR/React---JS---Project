@@ -8,6 +8,7 @@ npm run dev      # http://localhost:5173
 
 ## Features
 - Posts: list, search, tag filter, sort, pagination, detail with comments, add/edit/delete
+- Todos: list, search, status filter, sort, pagination, random todo, tick/untick, detail, add/edit/delete
 - Fully responsive (mobile first), full-screen forms on phones
 - Home page: hero, categories, top-rated products
 - Products page: search (debounced), category filter, sorting, pagination
@@ -29,6 +30,10 @@ npm run dev      # http://localhost:5173
 | `src/redux/postSlice.js` | Posts state + thunks | Posts ka poora data/state |
 | `src/pages/Posts.jsx`, `PostDetail.jsx` | Posts list and detail | Posts ke pages |
 | `src/components/PostCard, PostFilters, PostFormModal, TagList` | Posts UI parts | Posts ke chhote UI parts |
+| `src/services/todoService.js` | All todos API calls | Todos ke saare API calls |
+| `src/redux/todoSlice.js` | Todos state + thunks | Todos ka poora data/state |
+| `src/pages/Todos.jsx`, `TodoDetail.jsx` | Todos list and detail | Todos ke pages |
+| `src/components/TodoItem, TodoFilters, TodoFormModal` | Todos UI parts | Todos ke chhote UI parts |
 | `src/utils/format.js` | price / date helpers | Price aur date format karne ke functions |
 
 ## Data flow
